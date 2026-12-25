@@ -1,56 +1,70 @@
-# ControlPowerNator v1.0.1
+# ControlPowerNator
 
-**RU:** Лёгкая десктопная утилита на Python (без сторонних зависимостей) для Windows 11. Позволяет в реальном времени мониторить состояние электропитания, навсегда отключать Fast Startup, запрещать засыпание USB / PCIe / сети / дисков, блокировать таймеры пробуждения и выгружать красивый автономный HTML-отчёт.
+**Windows 11 power settings, diagnostics & monitoring** · [Русский](README.ru.md) · [GPL-3.0-only](LICENSE)
 
-**EN:** A lightweight, zero-dependency Python GUI utility for Windows 11. Monitor real-time power telemetry, permanently disable Fast Startup, prevent USB / PCIe / Network / Disk sleep, block wake timers, and export standalone HTML diagnostic reports.
+A lightweight, dependency-free Python/Tkinter desktop utility for viewing and adjusting Windows power management from one interface.
 
----
+> **Administrator privileges / UAC.** Normal launch requests elevation because power settings use Windows `powercfg`, system registry values and device power-management settings. You decide whether to allow it. Decline the UAC prompt if you do not want to grant access. **Some buttons apply changes immediately; not every action shows a second confirmation.** Start with the telemetry/report features and read the consequences below.
 
-## Скачать и запустить / Download & Run
+## Download v1.0.1
 
-### Вариант 1: Готовый `.exe` (без установки Python) / Ready-to-use `.exe` (no Python required)
-- **RU:** Скачай сжатый `ControlPowerNator.exe` прямо из этого репозитория (или из раздела [Releases](../../releases)) и запусти. Права администратора запросятся автоматически через UAC.
-- **EN:** Download the compressed `ControlPowerNator.exe` directly from this repository (or from [Releases](../../releases)) and run it. Admin privileges (UAC) will be requested automatically.
+**[Latest release](https://github.com/ProstoDaniil/ControlPowerNator/releases/latest)**
 
-> **Примечание / Note:** Если Windows Defender выдаёт предупреждение на сжатый `.exe` (стандартное ложное срабатывание для PyInstaller), исходный код полностью открыт рядом в `control_power_nator.py` — его можно проверить, запустить напрямую или собрать самостоятельно. / If Windows Defender flags the compressed `.exe` (a common false positive for PyInstaller), the full source code is right here in `control_power_nator.py` — you can inspect it, run it directly, or build it yourself.
+- [Portable Windows executable (.7z)](https://github.com/ProstoDaniil/ControlPowerNator/releases/download/v1.0.1/power_control_gui.7z) — extract the archive to a folder and run `power_control_gui.exe`. No Python installation is needed.
+- [Python source (.py)](https://github.com/ProstoDaniil/ControlPowerNator/releases/download/v1.0.1/power_control_gui.py) — identical to [control_power_nator.py](control_power_nator.py) in this repository.
+- [SHA-256 checksums](SHA256SUMS.txt).
 
-### Вариант 2: Запуск из исходников / Run from source
-Требуется **Windows 11** и **Python 3.10+** (сторонние библиотеки через `pip` не нужны).  
-Requires **Windows 11** and **Python 3.10+** (no external `pip` packages needed).
+The executable is **unsigned**. Windows may show SmartScreen or antivirus warnings. Do not interpret a warning as proof of a false positive, disable protection, or run an unverified download. Compare the SHA-256 checksum and inspect the source; if uncertain, run the source or rebuild it yourself.
 
-```bash
+## Features
+
+| Area | What you can do |
+| --- | --- |
+| Telemetry | View uptime, the active power plan, hibernation/Fast Startup state, `hiberfil.sys` size, display/sleep/disk timeouts, USB/PCIe/network power settings and wake timers. |
+| Fast Startup & hibernation | Disable Fast Startup independently or turn hibernation off/on. Enabling hibernation here keeps Fast Startup disabled. |
+| Power plans & timeouts | Switch among supported plans, attempt to create/select Ultimate Performance, and change display/sleep/hibernate timeouts on AC **and** battery. |
+| No Sleep preset | Keeps a positive display timeout (uses five minutes if invalid) and disables automatic sleep and hibernation timeouts. It does not prevent every possible sleep or shutdown event. |
+| Hardware & network | Adjust USB selective suspend, PCIe link-state power management, disk idle timeout, Wi‑Fi and physical network adapter power-saving settings. |
+| Diagnostics | Inspect the last wake source, wake-enabled devices and run the built-in Windows `powercfg /energy` audit (~60 seconds). |
+| Reports & UI | Export standalone HTML, four dark themes, in-app log, tooltips and RU/EN interface switch. |
+
+## Read before changing settings
+
+- Disabling hibernation removes `hiberfil.sys` and prevents normal hibernation; Fast Startup is affected. The separate Fast Startup switch sets `HiberbootEnabled` to 0, not a permanent guarantee against future Windows changes.
+- No Sleep and high-performance profiles can increase energy consumption and heat. On laptops, disabling sleep on battery can drain the battery quickly. Disabling USB/PCIe/disk/network power saving can reduce battery life; driver or hardware support varies.
+- Power settings are changed in the **currently active plan** (AC and DC). Network actions also modify the `PnPCapabilities` registry flags (bits 0x18) of detected physical network adapters. These are persistent system settings; closing/deleting the app does not undo them.
+- Disabling wake timers may interfere with scheduled tasks that rely on wake events. Manually re-enable wake timers in Windows if needed.
+- **Save your work before using the Reboot button.** It asks for confirmation, then calls immediate restart. The monitor-off command sends a display power-off message.
+- The HTML report includes the local computer name, OS and device/wake information, and the Windows energy report may include more diagnostics. Inspect/redact sensitive information before sharing.
+
+### Restore settings
+
+Record your original active plan, AC/DC values and adapter settings before changing anything. Export a power-plan backup or make an appropriate restore point/registry backup first. Windows Power Options and Device Manager can be used to restore previous values. The app's re-enable controls apply preset values, **not** an exact historical rollback. In particular, enabling USB/PCIe power saving does not restore the old disk timeout; enabling hibernation here still leaves Fast Startup off. Verify results after changes: a driver or Windows policy can reject or ignore them.
+
+## Run from source
+
+Requires Windows 11 and Python 3.10+ with tkinter. The original release bundles CPython 3.11.9; no external packages are required for running the script.
+
+```powershell
 python control_power_nator.py
 ```
 
----
+To build your own standalone executable on Windows:
 
-## Возможности / Features
-
-- **Живая телеметрия / Live Telemetry:** аптайм системы с последней чистой перезагрузки, активный профиль питания, статус гибернации и размер файла `hiberfil.sys`, статус Fast Startup, таймауты экранов/сна/дисков, состояние сна USB, PCIe, сети и таймеров пробуждения.
-- **Fast Startup и Гибернация / Fast Startup & Hibernation:** отключение быстрого запуска навсегда (чтобы ядро и драйверы не копили ошибки) или полное отключение гибернации с удалением `hiberfil.sys`.
-- **Профили и таймауты / Power Plans & Timeouts:** переключение схем питания (включая разблокировку скрытой *Ultimate Performance*), ручная настройка минут и пресет **«Без сна»** (гасит только мониторы — идеально для ПК и OLED).
-- **Железо и Сеть / Hardware & Network:** запрет засыпания USB (Selective Suspend), шины PCIe (Link State Power Management), парковки дисков, энергосбережения Wi-Fi и физических сетевых адаптеров, а также блокировка таймеров пробуждения.
-- **Диагностика / Diagnostics:** проверка последнего пробуждения (`powercfg /lastwake`), список устройств с правом будить ПК (`wake_armed`), запуск встроенного 60-секундного аудита Windows (`powercfg /energy`), мгновенное выключение мониторов без ухода в сон.
-- **Экспорт в HTML / HTML Export:** сохранение автономного HTML-отчёта со снимком всех текущих настроек питания, который удобно переслать для диагностики.
-- **Интерфейс / UI:** 4 тёмные контрастные темы с покраской системного заголовка Windows 11, всплывающие подсказки (tooltips) на каждой кнопке, встроенная консоль логов и переключение языка **RU / EN**.
-
----
-
-## Сборка в `.exe` / Build `.exe`
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --windowed --uac-admin --name ControlPowerNator control_power_nator.py
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --uac-admin --name ControlPowerNator control_power_nator.py
 ```
 
----
+The output is in `dist/ControlPowerNator.exe`; a local rebuild need not be byte-identical to the historical release.
 
-## Дисклеймер / Disclaimer
+## Release verification
 
-**RU:** Всё, что вы делаете в этой утилите — на ваш страх и риск. Шанс что-то реально сломать здесь минимален (используются только штатные команды `powercfg` и ключи реестра Windows). Но помните: шанс встретить на улице медведя в шапке-ушанке крайне мал, однако никогда не равен нулю.
+The original v1.0.1 archive passed a 7-Zip integrity test, its published SHA-256 was confirmed, and the standalone EXE's embedded Python code object was compared against the release source under Python 3.11.9: exact match. The original source in the repository and release .py also match byte-for-byte. This was a non-executing audit; live power-setting changes, reboot, monitor-off, device-specific behavior and Windows policy compatibility were not exercised.
 
-**EN:** Everything you do in this utility is at your own risk. The chance of actually breaking something here is minimal (only standard Windows `powercfg` commands and registry keys are used). Still, remember: the chance of meeting a bear wearing an ushanka on the street is very low, yet never zero.
+## License
 
----
+The project source is now available under [GPL-3.0-only](LICENSE), with the author's authorization. The historical v1.0.1 tag and existing release binaries remain unchanged. [Third-party notices](THIRD_PARTY_NOTICES.md) identify bundled runtime components.
 
-*Собрано при помощи **Gemini** / Built with the help of **Gemini***
+*Built with the help of Gemini.*
