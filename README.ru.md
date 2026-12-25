@@ -68,3 +68,11 @@ python -m venv .venv
 Исходный код проекта по решению автора распространяется по [GPL-3.0-only](LICENSE). Исторический тег v1.0.1 и существующие файлы релиза сохранены без изменений. [Уведомления о сторонних компонентах](THIRD_PARTY_NOTICES.md) описывают встроенную среду выполнения.
 
 *Собрано при помощи Gemini.*
+
+## Screenshots / Скриншоты
+
+Original v1.0.1 UI; read-only telemetry, no power settings changed. / Интерфейс v1.0.1, только чтение телеметрии, без изменения настроек питания.
+
+![ru](docs/screenshot-ru.jpg)
+
+![en](docs/screenshot-en.jpg)

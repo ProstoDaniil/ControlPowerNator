@@ -68,3 +68,11 @@ The original v1.0.1 archive passed a 7-Zip integrity test, its published SHA-256
 The project source is now available under [GPL-3.0-only](LICENSE), with the author's authorization. The historical v1.0.1 tag and existing release binaries remain unchanged. [Third-party notices](THIRD_PARTY_NOTICES.md) identify bundled runtime components.
 
 *Built with the help of Gemini.*
+
+## Screenshots / Скриншоты
+
+Original v1.0.1 UI; read-only telemetry, no power settings changed. / Интерфейс v1.0.1, только чтение телеметрии, без изменения настроек питания.
+
+![ru](docs/screenshot-ru.jpg)
+
+![en](docs/screenshot-en.jpg)
